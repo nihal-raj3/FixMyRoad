@@ -1,0 +1,2138 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixMyRoad — Track Complaint</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style data-stitch-original-href="18fa2498458eb781===css/style.css">/* FixMyRoad — Core Stylesheet & Civic-Tech Design System */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  /* Brand & Navigation */
+  --navy-950: #091A30;
+  --navy-900: #0F2744;
+  --navy-800: #16365D;
+  --navy-700: #1E497D;
+
+  /* Primary Action Blue */
+  --primary: #1D4ED8;
+  --primary-hover: #1E40AF;
+  --primary-light: #EFF6FF;
+  --primary-border: #BFDBFE;
+
+  /* Surfaces & Text */
+  --bg-page: #F4F6F9;
+  --bg-card: #FFFFFF;
+  --bg-muted: #F8FAFC;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  /* Semantic Status Colors */
+  --status-submitted-bg: #DBEAFE;
+  --status-submitted-text: #1D4ED8;
+  --status-submitted-border: #93C5FD;
+
+  --status-verified-bg: #EDE9FE;
+  --status-verified-text: #6D28D9;
+  --status-verified-border: #C4B5FD;
+
+  --status-acknowledged-bg: #CCFBF1;
+  --status-acknowledged-text: #0F766E;
+  --status-acknowledged-border: #5EEAD4;
+
+  --status-progress-bg: #FEF3C7;
+  --status-progress-text: #B45309;
+  --status-progress-border: #FCD34D;
+
+  --status-resolved-bg: #DCFCE7;
+  --status-resolved-text: #15803D;
+  --status-resolved-border: #86EFAC;
+
+  --status-rejected-bg: #FEE2E2;
+  --status-rejected-text: #B91C1C;
+  --status-rejected-border: #FCA5A5;
+
+  /* Shadows & Radii */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-card: 0 2px 8px -2px rgba(15, 23, 42, 0.06), 0 1px 3px -1px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5 {
+  font-family: var(--font-heading);
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.25;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Accessibility: Skip Link & Focus Outlines */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  background: var(--primary);
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  z-index: 9999;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+  outline: 3px solid #93C5FD;
+  outline-offset: 2px;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid #2563EB;
+  outline-offset: 2px;
+}
+
+/* Layout Container */
+.container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.main-content {
+  flex: 1;
+  padding: 28px 0 48px;
+}
+
+/* Header & Navigation Bar */
+.site-header {
+  background-color: var(--navy-900);
+  color: #FFFFFF;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: 0 2px 10px rgba(9, 26, 48, 0.22);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 68px;
+  gap: 16px;
+}
+
+.brand-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #FFFFFF;
+  text-decoration: none;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.brand-link:hover {
+  text-decoration: none;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-name {
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+  line-height: 1.15;
+}
+
+.brand-tagline {
+  font-size: 0.72rem;
+  color: #CBD5E1;
+  letter-spacing: 0.01em;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FFFFFF;
+  border-radius: var(--radius-sm);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 8px;
+}
+
+.nav-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.primary-nav {
+  display: flex;
+  align-items: center;
+}
+
+.nav-list {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #E2E8F0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 10px 13px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  background-color: var(--navy-800);
+  color: #FFFFFF;
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background-color: rgba(59, 130, 246, 0.22);
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 #60A5FA;
+}
+
+/* Page Header */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  margin-top: 4px;
+}
+
+/* Cards */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.card-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-muted);
+  border-color: #94A3B8;
+}
+
+.btn-navy {
+  background-color: var(--navy-900);
+  color: #FFFFFF;
+}
+
+.btn-navy:hover:not(:disabled) {
+  background-color: var(--navy-800);
+}
+
+.btn-success {
+  background-color: #16A34A;
+  color: #FFFFFF;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: #15803D;
+}
+
+.btn-warning {
+  background-color: #D97706;
+  color: #FFFFFF;
+}
+
+.btn-warning:hover:not(:disabled) {
+  background-color: #B45309;
+}
+
+.btn-danger {
+  background-color: #DC2626;
+  color: #FFFFFF;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #B91C1C;
+}
+
+.btn-sm {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+/* Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-submitted {
+  background-color: var(--status-submitted-bg);
+  color: var(--status-submitted-text);
+  border-color: var(--status-submitted-border);
+}
+
+.status-verified {
+  background-color: var(--status-verified-bg);
+  color: var(--status-verified-text);
+  border-color: var(--status-verified-border);
+}
+
+.status-acknowledged {
+  background-color: var(--status-acknowledged-bg);
+  color: var(--status-acknowledged-text);
+  border-color: var(--status-acknowledged-border);
+}
+
+.status-in-progress {
+  background-color: var(--status-progress-bg);
+  color: var(--status-progress-text);
+  border-color: var(--status-progress-border);
+}
+
+.status-resolved {
+  background-color: var(--status-resolved-bg);
+  color: var(--status-resolved-text);
+  border-color: var(--status-resolved-border);
+}
+
+.status-rejected {
+  background-color: var(--status-rejected-bg);
+  color: var(--status-rejected-text);
+  border-color: var(--status-rejected-border);
+}
+
+/* Severity Badges */
+.severity-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.severity-low { background: #F1F5F9; color: #334155; }
+.severity-medium { background: #FEF3C7; color: #92400E; }
+.severity-high { background: #FFEDD5; color: #C2410C; }
+.severity-critical { background: #FEE2E2; color: #B91C1C; }
+
+/* Alert / Banner */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+}
+
+.alert-info {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1E3A8A;
+}
+
+.alert-warning {
+  background: #FFFBEB;
+  border-color: #FDE68A;
+  color: #92400E;
+}
+
+.alert-success {
+  background: #F0FDF4;
+  border-color: #BBF7D0;
+  color: #166534;
+}
+
+.alert-danger {
+  background: #FEF2F2;
+  border-color: #FECACA;
+  color: #991B1B;
+}
+
+/* Tables */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #FFFFFF;
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.data-table th {
+  background-color: var(--bg-muted);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+.data-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.data-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Empty State */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-state-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+/* Footer */
+.site-footer {
+  background-color: var(--navy-950);
+  color: #CBD5E1;
+  padding: 28px 0;
+  margin-top: auto;
+  font-size: 0.86rem;
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+
+.footer-links a {
+  color: #E2E8F0;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 2000;
+}
+
+.modal-backdrop[hidden] {
+  display: none !important;
+}
+
+.modal-dialog {
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+  padding: 24px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.modal-close {
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+
+[hidden] {
+  display: none !important;
+}
+</style>
+  <style data-stitch-original-href="054f4f92bf22cd06===css/forms.css">/* FixMyRoad — Forms, Maps, Tracking & Admin Styles */
+
+.two-col-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.required-star {
+  color: #DC2626;
+  margin-left: 2px;
+}
+
+.form-control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  color: var(--text-primary);
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+  outline: none;
+}
+
+textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.form-hint {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.form-error {
+  font-size: 0.82rem;
+  color: #B91C1C;
+  font-weight: 500;
+}
+
+/* Photo Upload Dropzone */
+.upload-zone {
+  border: 2px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-muted);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.upload-zone:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.photo-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.photo-preview-item {
+  position: relative;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: #FFFFFF;
+}
+
+.photo-preview-item img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+}
+
+.photo-preview-meta {
+  padding: 6px 8px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.photo-remove-btn {
+  background: #FEE2E2;
+  color: #B91C1C;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  min-height: 28px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Interactive Map Container */
+.map-container {
+  width: 100%;
+  height: 360px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: #E2E8F0;
+  z-index: 1;
+}
+
+.map-container-lg {
+  height: 500px;
+}
+
+.coords-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+}
+
+/* Filter Toolbar */
+.filter-toolbar {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 20px;
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+
+.view-toggle-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.view-toggle-btn.active {
+  background: #FFFFFF;
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Complaints Cards Grid */
+.complaints-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.complaint-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.complaint-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.complaint-thumb {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Track Timeline */
+.timeline-stepper {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
+}
+
+.step-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  position: relative;
+}
+
+.step-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: #E2E8F0;
+  color: #475569;
+  border: 2px solid #CBD5E1;
+}
+
+.step-node.completed .step-circle {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #16A34A;
+}
+
+.step-node.current .step-circle {
+  background: var(--primary);
+  color: #FFFFFF;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.18);
+}
+
+.step-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.step-node.completed .step-label,
+.step-node.current .step-label {
+  color: var(--text-primary);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 2px solid var(--border-strong);
+  padding-left: 18px;
+  margin-left: 8px;
+}
+
+.history-item {
+  position: relative;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+}
+
+.history-item::before {
+  content: "";
+  position: absolute;
+  left: -25px;
+  top: 16px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid #FFFFFF;
+}
+
+/* Admin Login Box */
+.auth-card {
+  max-width: 460px;
+  margin: 32px auto;
+}
+</style>
+  <style data-stitch-original-href="60856cd674616ac1===css/responsive.css">/* FixMyRoad — Responsive Breakpoints (Desktop, Tablet, Mobile) */
+
+@media (max-width: 1080px) {
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .charts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .filter-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .primary-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: var(--navy-900);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 12px 24px 18px;
+    box-shadow: 0 12px 24px rgba(9, 26, 48, 0.3);
+  }
+
+  .primary-nav.open {
+    display: block;
+  }
+
+  .nav-list {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .nav-link {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .two-col-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero-banner {
+    padding: 24px 20px;
+  }
+
+  .hero-title {
+    font-size: 1.55rem;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-grid,
+  .charts-grid-2,
+  .complaints-grid,
+  .form-grid,
+  .filter-toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-stepper {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+
+  .step-node {
+    flex-direction: row;
+    text-align: left;
+  }
+
+  .photo-preview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 440px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .photo-preview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+}
+</style>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script data-stitch-original-src="68d821b5875469fa===js/storage.js" defer>/* FixMyRoad — Central Storage Service (LocalStorage + IndexedDB) */
+(function (global) {
+  'use strict';
+
+  const COMPLAINTS_KEY = 'fixmyroad_complaints_v1';
+  const SEEDED_KEY = 'fixmyroad_seeded_v1';
+  const DB_NAME = 'FixMyRoadMediaDB';
+  const DB_VERSION = 1;
+  const PHOTO_STORE = 'photos';
+
+  const VALID_CATEGORIES = [
+    'Pothole',
+    'Road Crack',
+    'Broken Road',
+    'Waterlogging',
+    'Missing Manhole Cover',
+    'Other'
+  ];
+
+  const VALID_SEVERITIES = ['Low', 'Medium', 'High', 'Critical'];
+
+  const VALID_STATUSES = [
+    'Submitted',
+    'Verified',
+    'Acknowledged',
+    'In Progress',
+    'Resolved',
+    'Rejected'
+  ];
+
+  // Exact allowed status workflow transitions
+  const ALLOWED_TRANSITIONS = {
+    'Submitted': ['Verified', 'Rejected'],
+    'Verified': ['Acknowledged'],
+    'Acknowledged': ['In Progress'],
+    'In Progress': ['Resolved'],
+    'Resolved': [],
+    'Rejected': []
+  };
+
+  let memoryComplaints = null;
+  let memoryPhotos = {};
+  let storageWarningMessage = '';
+
+  function setStorageWarning(msg) {
+    storageWarningMessage = msg;
+  }
+
+  function getStorageWarning() {
+    return storageWarningMessage;
+  }
+
+  function isLocalStorageAvailable() {
+    try {
+      const testKey = '__fmr_test__';
+      global.localStorage.setItem(testKey, '1');
+      global.localStorage.removeItem(testKey);
+      return true;
+    } catch (e) {
+      setStorageWarning('Browser LocalStorage is unavailable in this environment. Changes are kept in temporary session memory.');
+      return false;
+    }
+  }
+
+  function openPhotoDB() {
+    return new Promise((resolve, reject) => {
+      try {
+        if (!global.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = global.indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = function (event) {
+          const db = event.target.result;
+          if (!db.objectStoreNames.contains(PHOTO_STORE)) {
+            db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = function (event) {
+          resolve(event.target.result);
+        };
+        req.onerror = function () {
+          reject(req.error || new Error('Failed to open IndexedDB'));
+        };
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  async function savePhotoRecord(photoRecord) {
+    memoryPhotos[photoRecord.id] = photoRecord.dataUrl;
+    try {
+      const db = await openPhotoDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(PHOTO_STORE, 'readwrite');
+        const store = tx.objectStore(PHOTO_STORE);
+        const req = store.put(photoRecord);
+        req.onsuccess = () => resolve(photoRecord.id);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (err) {
+      setStorageWarning('IndexedDB photo storage is restricted in this context; photos are held in temporary memory.');
+      return photoRecord.id;
+    }
+  }
+
+  async function getPhotoDataUrl(photoRef) {
+    if (!photoRef) return null;
+    if (typeof photoRef === 'string' && (photoRef.startsWith('assets/') || photoRef.startsWith('http'))) {
+      return photoRef;
+    }
+    if (memoryPhotos[photoRef]) {
+      return memoryPhotos[photoRef];
+    }
+    try {
+      const db = await openPhotoDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(PHOTO_STORE, 'readonly');
+        const store = tx.objectStore(PHOTO_STORE);
+        const req = store.get(photoRef);
+        req.onsuccess = () => {
+          resolve(req.result ? req.result.dataUrl : null);
+        };
+        req.onerror = () => resolve(null);
+      });
+    } catch (err) {
+      return memoryPhotos[photoRef] || null;
+    }
+  }
+
+  function createSampleComplaints() {
+    const now = Date.now();
+    const day = 86400000;
+    return [
+      {
+        id: 'FMR-00001',
+        category: 'Pothole',
+        severity: 'Critical',
+        roadName: 'MG Road near Metro Pillar 42',
+        description: 'Deep pothole spanning 1.2m across the left lane causing sudden braking and two-wheeler skids during peak traffic.',
+        lat: 12.9756,
+        lng: 77.6066,
+        photos: ['assets/images/pothole_sample.jpg'],
+        reporterName: 'Aarav Sharma',
+        reporterPhone: '9845011223',
+        status: 'In Progress',
+        createdAt: new Date(now - 6 * day).toISOString(),
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 6 * day).toISOString(), remarks: 'Citizen report submitted with geotagged photo.' },
+          { status: 'Verified', timestamp: new Date(now - 5 * day).toISOString(), remarks: 'Verified by Ward 14 Junior Engineer.' },
+          { status: 'Acknowledged', timestamp: new Date(now - 3 * day).toISOString(), remarks: 'Assigned to Zone B Asphalt Maintenance Crew.' },
+          { status: 'In Progress', timestamp: new Date(now - 1 * day).toISOString(), remarks: 'Barricades placed; hot-mix patching scheduled tonight.' }
+        ]
+      },
+      {
+        id: 'FMR-00002',
+        category: 'Missing Manhole Cover',
+        severity: 'Critical',
+        roadName: 'Indiranagar 100 Feet Road Junction',
+        description: 'Damaged and sunken storm drain manhole cover leaving an exposed hazard near the pedestrian crossing.',
+        lat: 12.9719,
+        lng: 77.6412,
+        photos: ['assets/images/manhole_sample.jpg'],
+        reporterName: 'Priya Nair',
+        reporterPhone: '9900123456',
+        status: 'Verified',
+        createdAt: new Date(now - 4 * day).toISOString(),
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 4 * day).toISOString(), remarks: 'Citizen report submitted.' },
+          { status: 'Verified', timestamp: new Date(now - 3 * day).toISOString(), remarks: 'Confirmed high-priority safety hazard on site.' }
+        ]
+      },
+      {
+        id: 'FMR-00003',
+        category: 'Waterlogging',
+        severity: 'High',
+        roadName: 'Silk Board Service Road East',
+        description: 'Severe rainwater stagnation over 40 metres due to blocked roadside storm drain inlet.',
+        lat: 12.9177,
+        lng: 77.6238,
+        photos: ['assets/images/waterlogging_sample.jpg'],
+        reporterName: 'Karthik Rao',
+        reporterPhone: '9886045678',
+        status: 'Resolved',
+        createdAt: new Date(now - 10 * day).toISOString(),
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 10 * day).toISOString(), remarks: 'Citizen report submitted.' },
+          { status: 'Verified', timestamp: new Date(now - 9 * day).toISOString(), remarks: 'Drainage blockage verified.' },
+          { status: 'Acknowledged', timestamp: new Date(now - 8 * day).toISOString(), remarks: 'Desilting unit dispatched.' },
+          { status: 'In Progress', timestamp: new Date(now - 7 * day).toISOString(), remarks: 'Storm drain desilted and water pumped.' },
+          { status: 'Resolved', timestamp: new Date(now - 5 * day).toISOString(), remarks: 'Road cleared and drainage flow restored.' }
+        ]
+      },
+      {
+        id: 'FMR-00004',
+        category: 'Road Crack',
+        severity: 'Medium',
+        roadName: 'Jayanagar 4th Block, 11th Main',
+        description: 'Extensive alligator cracking along the bus stop bay that is beginning to break into loose gravel.',
+        lat: 12.9255,
+        lng: 77.5838,
+        photos: ['assets/images/crack_sample.jpg'],
+        reporterName: 'Meera Iyer',
+        reporterPhone: '9740098765',
+        status: 'Acknowledged',
+        createdAt: new Date(now - 3 * day).toISOString(),
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 3 * day).toISOString(), remarks: 'Citizen report submitted.' },
+          { status: 'Verified', timestamp: new Date(now - 2 * day).toISOString(), remarks: 'Surface deterioration verified.' },
+          { status: 'Acknowledged', timestamp: new Date(now - 1 * day).toISOString(), remarks: 'Included in Ward 16 resurfacing batch.' }
+        ]
+      },
+      {
+        id: 'FMR-00005',
+        category: 'Broken Road',
+        severity: 'High',
+        roadName: 'Koramangala 80 Feet Road',
+        description: 'Unrepaired utility trench cut across two lanes leaving uneven concrete edges.',
+        lat: 12.9352,
+        lng: 77.6245,
+        photos: ['assets/images/pothole_sample.jpg'],
+        reporterName: 'Rohan Deshmukh',
+        reporterPhone: '9845512390',
+        status: 'Submitted',
+        createdAt: new Date(now - 1 * day).toISOString(),
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 1 * day).toISOString(), remarks: 'Citizen report submitted awaiting review.' }
+        ]
+      },
+      {
+        id: 'FMR-00006',
+        category: 'Pothole',
+        severity: 'Low',
+        roadName: 'Malleshwaram 8th Cross',
+        description: 'Minor shallow depression near residential gate.',
+        lat: 13.0031,
+        lng: 77.5643,
+        photos: ['assets/images/crack_sample.jpg'],
+        reporterName: 'Ananya Kulkarni',
+        reporterPhone: '9980033445',
+        status: 'Rejected',
+        createdAt: new Date(now - 8 * day).toISOString(),
+        rejectionReason: 'Duplicate of existing scheduled maintenance ticket in Ward 7.',
+        history: [
+          { status: 'Submitted', timestamp: new Date(now - 8 * day).toISOString(), remarks: 'Citizen report submitted.' },
+          { status: 'Rejected', timestamp: new Date(now - 7 * day).toISOString(), remarks: 'Rejected: Duplicate of existing scheduled maintenance ticket in Ward 7.' }
+        ]
+      }
+    ];
+  }
+
+  function loadComplaints() {
+    if (isLocalStorageAvailable()) {
+      try {
+        const seeded = global.localStorage.getItem(SEEDED_KEY);
+        const raw = global.localStorage.getItem(COMPLAINTS_KEY);
+        if (!seeded && !raw) {
+          const samples = createSampleComplaints();
+          global.localStorage.setItem(COMPLAINTS_KEY, JSON.stringify(samples));
+          global.localStorage.setItem(SEEDED_KEY, 'true');
+          return samples;
+        }
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+        return [];
+      } catch (e) {
+        setStorageWarning('Could not read from LocalStorage. Using temporary memory.');
+      }
+    }
+    if (memoryComplaints === null) {
+      memoryComplaints = createSampleComplaints();
+    }
+    return memoryComplaints;
+  }
+
+  function saveComplaints(list) {
+    memoryComplaints = list;
+    if (isLocalStorageAvailable()) {
+      try {
+        global.localStorage.setItem(COMPLAINTS_KEY, JSON.stringify(list));
+        global.localStorage.setItem(SEEDED_KEY, 'true');
+        return true;
+      } catch (e) {
+        setStorageWarning('Browser storage quota exceeded or blocked. Data could not be persisted.');
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function getComplaints() {
+    return loadComplaints().slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  function getPublicComplaint(c) {
+    if (!c) return null;
+    const copy = Object.assign({}, c);
+    delete copy.reporterName;
+    delete copy.reporterPhone;
+    return copy;
+  }
+
+  function getComplaintById(id) {
+    if (!id || typeof id !== 'string') return null;
+    const normalized = id.trim().toUpperCase();
+    const list = loadComplaints();
+    return list.find((c) => c.id.toUpperCase() === normalized) || null;
+  }
+
+  function isValidComplaintIdFormat(id) {
+    return /^FMR-\d{5}$/i.test((id || '').trim());
+  }
+
+  function generateNextComplaintId() {
+    const list = loadComplaints();
+    let maxNum = 0;
+    list.forEach((c) => {
+      const m = /^FMR-(\d+)$/i.exec(c.id);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    });
+    const next = String(maxNum + 1).padStart(5, '0');
+    return 'FMR-' + next;
+  }
+
+  function haversineDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function findDuplicateNearby(category, lat, lng, radiusMeters) {
+    const radius = typeof radiusMeters === 'number' ? radiusMeters : 50;
+    const list = loadComplaints();
+    return list.find((c) => {
+      if (c.status === 'Resolved' || c.status === 'Rejected') return false;
+      if (c.category !== category) return false;
+      if (typeof c.lat !== 'number' || typeof c.lng !== 'number') return false;
+      return haversineDistanceMeters(lat, lng, c.lat, c.lng) <= radius;
+    }) || null;
+  }
+
+  async function addComplaint(payload, compressedPhotos) {
+    const list = loadComplaints();
+    const id = generateNextComplaintId();
+    const nowIso = new Date().toISOString();
+
+    const photoRefs = [];
+    for (let i = 0; i < compressedPhotos.length; i++) {
+      const photoId = id + '_photo_' + (i + 1) + '_' + Date.now();
+      await savePhotoRecord({
+        id: photoId,
+        complaintId: id,
+        name: compressedPhotos[i].name,
+        dataUrl: compressedPhotos[i].dataUrl,
+        createdAt: nowIso
+      });
+      photoRefs.push(photoId);
+    }
+
+    const newComplaint = {
+      id: id,
+      category: payload.category,
+      severity: payload.severity,
+      roadName: payload.roadName.trim(),
+      description: payload.description.trim(),
+      lat: Number(payload.lat),
+      lng: Number(payload.lng),
+      photos: photoRefs,
+      reporterName: (payload.reporterName || '').trim(),
+      reporterPhone: (payload.reporterPhone || '').trim(),
+      status: 'Submitted',
+      createdAt: nowIso,
+      history: [
+        {
+          status: 'Submitted',
+          timestamp: nowIso,
+          remarks: 'Citizen report submitted with ' + photoRefs.length + ' geotagged photograph(s).'
+        }
+      ]
+    };
+
+    list.unshift(newComplaint);
+    const saved = saveComplaints(list);
+    if (!saved) {
+      throw new Error('Unable to save complaint to browser storage.');
+    }
+    return newComplaint;
+  }
+
+  function getAllowedNextStatuses(currentStatus) {
+    return ALLOWED_TRANSITIONS[currentStatus] ? ALLOWED_TRANSITIONS[currentStatus].slice() : [];
+  }
+
+  function updateComplaintStatus(id, newStatus, remarks) {
+    const list = loadComplaints();
+    const idx = list.findIndex((c) => c.id.toUpperCase() === String(id).trim().toUpperCase());
+    if (idx === -1) {
+      return { ok: false, error: 'Complaint not found.' };
+    }
+    const complaint = list[idx];
+    const allowed = getAllowedNextStatuses(complaint.status);
+    if (!allowed.includes(newStatus)) {
+      return {
+        ok: false,
+        error: 'Invalid status transition from "' + complaint.status + '" to "' + newStatus + '".'
+      };
+    }
+    const cleanRemarks = (remarks || '').trim();
+    if (newStatus === 'Rejected' && !cleanRemarks) {
+      return { ok: false, error: 'A rejection reason is required before rejecting a complaint.' };
+    }
+
+    const nowIso = new Date().toISOString();
+    complaint.status = newStatus;
+    if (newStatus === 'Rejected') {
+      complaint.rejectionReason = cleanRemarks;
+    }
+    complaint.history = complaint.history || [];
+    complaint.history.push({
+      status: newStatus,
+      timestamp: nowIso,
+      remarks: cleanRemarks || ('Status updated to ' + newStatus + ' by Administrator.')
+    });
+
+    list[idx] = complaint;
+    saveComplaints(list);
+    return { ok: true, complaint: complaint };
+  }
+
+  function getStats() {
+    const list = loadComplaints();
+    const byStatus = {
+      'Submitted': 0,
+      'Verified': 0,
+      'Acknowledged': 0,
+      'In Progress': 0,
+      'Resolved': 0,
+      'Rejected': 0
+    };
+    const byCategory = {};
+    VALID_CATEGORIES.forEach((cat) => { byCategory[cat] = 0; });
+
+    list.forEach((c) => {
+      if (Object.prototype.hasOwnProperty.call(byStatus, c.status)) {
+        byStatus[c.status] += 1;
+      }
+      if (Object.prototype.hasOwnProperty.call(byCategory, c.category)) {
+        byCategory[c.category] += 1;
+      } else {
+        byCategory['Other'] = (byCategory['Other'] || 0) + 1;
+      }
+    });
+
+    return {
+      total: list.length,
+      pendingReview: byStatus['Submitted'],
+      verified: byStatus['Verified'],
+      acknowledged: byStatus['Acknowledged'],
+      inProgress: byStatus['In Progress'],
+      resolved: byStatus['Resolved'],
+      rejected: byStatus['Rejected'],
+      acknowledgedOrResolved: byStatus['Acknowledged'] + byStatus['In Progress'] + byStatus['Resolved'],
+      byStatus: byStatus,
+      byCategory: byCategory
+    };
+  }
+
+  global.FixMyRoadStorage = {
+    VALID_CATEGORIES,
+    VALID_SEVERITIES,
+    VALID_STATUSES,
+    getComplaints,
+    getPublicComplaint,
+    getComplaintById,
+    isValidComplaintIdFormat,
+    findDuplicateNearby,
+    addComplaint,
+    getPhotoDataUrl,
+    getAllowedNextStatuses,
+    updateComplaintStatus,
+    getStats,
+    getStorageWarning
+  };
+})(window);
+</script>
+  <script data-stitch-original-src="2b10f935ef745573===js/app.js" defer>/* FixMyRoad — Shared UI & Security Helpers */
+(function (global) {
+  'use strict';
+
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatDate(isoStr) {
+    if (!isoStr) return '—';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  }
+
+  function formatDateTime(isoStr) {
+    if (!isoStr) return '—';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  function statusClass(status) {
+    switch (status) {
+      case 'Submitted': return 'status-submitted';
+      case 'Verified': return 'status-verified';
+      case 'Acknowledged': return 'status-acknowledged';
+      case 'In Progress': return 'status-in-progress';
+      case 'Resolved': return 'status-resolved';
+      case 'Rejected': return 'status-rejected';
+      default: return 'status-submitted';
+    }
+  }
+
+  function statusBadgeHtml(status) {
+    return '<span class="status-badge ' + statusClass(status) + '">' + escapeHtml(status) + '</span>';
+  }
+
+  function severityClass(sev) {
+    switch (sev) {
+      case 'Low': return 'severity-low';
+      case 'Medium': return 'severity-medium';
+      case 'High': return 'severity-high';
+      case 'Critical': return 'severity-critical';
+      default: return 'severity-low';
+    }
+  }
+
+  function severityBadgeHtml(sev) {
+    return '<span class="severity-badge ' + severityClass(sev) + '">' + escapeHtml(sev) + '</span>';
+  }
+
+  function initNavigation() {
+    const toggle = document.getElementById('nav-toggle');
+    const nav = document.getElementById('primary-nav');
+    if (toggle && nav) {
+      toggle.addEventListener('click', function () {
+        const isOpen = nav.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+  }
+
+  function showStorageWarningIfNeeded() {
+    if (!global.FixMyRoadStorage) return;
+    const warning = global.FixMyRoadStorage.getStorageWarning();
+    const banner = document.getElementById('storage-warning-banner');
+    if (banner && warning) {
+      banner.textContent = warning;
+      banner.hidden = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    initNavigation();
+    showStorageWarningIfNeeded();
+  });
+
+  global.FixMyRoadUI = {
+    escapeHtml,
+    formatDate,
+    formatDateTime,
+    statusBadgeHtml,
+    severityBadgeHtml,
+    showStorageWarningIfNeeded
+  };
+})(window);
+</script>
+  <script data-stitch-original-src="0ffe419d988e6e4a===js/maps.js" defer>/* FixMyRoad — Leaflet + OpenStreetMap Module */
+(function (global) {
+  'use strict';
+
+  const DEFAULT_CENTER = [12.9716, 77.5946];
+  const DEFAULT_ZOOM = 12;
+
+  function statusColor(status) {
+    switch (status) {
+      case 'Submitted': return '#2563EB';
+      case 'Verified': return '#7C3AED';
+      case 'Acknowledged': return '#0D9488';
+      case 'In Progress': return '#D97706';
+      case 'Resolved': return '#16A34A';
+      case 'Rejected': return '#DC2626';
+      default: return '#2563EB';
+    }
+  }
+
+  function addOpenStreetMapTiles(map) {
+    if (typeof global.L === 'undefined') return;
+    global.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+  }
+
+  function initPickerMap(containerId, onSelect) {
+    const el = document.getElementById(containerId);
+    if (!el || typeof global.L === 'undefined') return null;
+
+    const map = global.L.map(containerId).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    addOpenStreetMapTiles(map);
+
+    let marker = null;
+
+    function setMarker(lat, lng, pan) {
+      if (marker) {
+        marker.setLatLng([lat, lng]);
+      } else {
+        marker = global.L.marker([lat, lng]).addTo(map);
+      }
+      if (pan) {
+        map.setView([lat, lng], 16);
+      }
+      if (typeof onSelect === 'function') {
+        onSelect(lat, lng);
+      }
+    }
+
+    map.on('click', function (e) {
+      setMarker(e.latlng.lat, e.latlng.lng, false);
+    });
+
+    return {
+      map: map,
+      setMarker: setMarker
+    };
+  }
+
+  function initComplaintsMap(containerId, complaints) {
+    const el = document.getElementById(containerId);
+    if (!el || typeof global.L === 'undefined') return null;
+
+    const map = global.L.map(containerId).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    addOpenStreetMapTiles(map);
+
+    const layerGroup = global.L.layerGroup().addTo(map);
+
+    function renderMarkers(items) {
+      layerGroup.clearLayers();
+      const bounds = [];
+      items.forEach((c) => {
+        if (typeof c.lat !== 'number' || typeof c.lng !== 'number') return;
+        const color = statusColor(c.status);
+        const marker = global.L.circleMarker([c.lat, c.lng], {
+          radius: 9,
+          fillColor: color,
+          color: '#FFFFFF',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.92
+        });
+        const esc = global.FixMyRoadUI.escapeHtml;
+        const popupHtml =
+          '<div style="min-width:200px;font-family:Inter,sans-serif;">' +
+          '<strong style="color:#0F2744;">' + esc(c.id) + '</strong> · ' +
+          '<span style="font-weight:600;color:' + color + ';">' + esc(c.status) + '</span>' +
+          '<div style="margin-top:4px;font-weight:600;">' + esc(c.roadName) + '</div>' +
+          '<div style="font-size:12px;color:#475569;margin-top:2px;">' +
+          esc(c.category) + ' · Severity: ' + esc(c.severity) +
+          '</div>' +
+          '<div style="margin-top:8px;">' +
+          '<a href="track.html?id=' + encodeURIComponent(c.id) + '" style="color:#1D4ED8;font-weight:600;font-size:12px;">Track Report &rarr;</a>' +
+          '</div>' +
+          '</div>';
+        marker.bindPopup(popupHtml);
+        marker.addTo(layerGroup);
+        bounds.push([c.lat, c.lng]);
+      });
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }
+    }
+
+    renderMarkers(complaints || []);
+    return {
+      map: map,
+      renderMarkers: renderMarkers
+    };
+  }
+
+  function initSingleLocationMap(containerId, lat, lng, label) {
+    const el = document.getElementById(containerId);
+    if (!el || typeof global.L === 'undefined') return null;
+
+    const map = global.L.map(containerId).setView([lat, lng], 15);
+    addOpenStreetMapTiles(map);
+    const marker = global.L.marker([lat, lng]).addTo(map);
+    if (label) {
+      marker.bindPopup(global.FixMyRoadUI.escapeHtml(label)).openPopup();
+    }
+    return map;
+  }
+
+  global.FixMyRoadMaps = {
+    initPickerMap,
+    initComplaintsMap,
+    initSingleLocationMap,
+    statusColor
+  };
+})(window);
+</script>
+  <script data-stitch-original-src="78e372ae852087f5===js/tracking.js" defer>/* FixMyRoad — Track Complaint Page Controller */
+(function (global) {
+  'use strict';
+
+  const WORKFLOW_STEPS = ['Submitted', 'Verified', 'Acknowledged', 'In Progress', 'Resolved'];
+  let trackMap = null;
+
+  function showTrackError(msg) {
+    const errEl = document.getElementById('track-error-box');
+    const resultEl = document.getElementById('track-result-section');
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.hidden = false;
+    }
+    if (resultEl) resultEl.hidden = true;
+  }
+
+  async function renderComplaintDetails(rawComplaint) {
+    const storage = global.FixMyRoadStorage;
+    const ui = global.FixMyRoadUI;
+    const c = storage.getPublicComplaint(rawComplaint);
+
+    const errEl = document.getElementById('track-error-box');
+    const resultEl = document.getElementById('track-result-section');
+    if (errEl) errEl.hidden = true;
+    if (resultEl) resultEl.hidden = false;
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setText('track-id', c.id);
+    setText('track-category', c.category);
+    setText('track-road', c.roadName);
+    setText('track-description', c.description);
+    setText('track-date', ui.formatDateTime(c.createdAt));
+    setText('track-coords', Number(c.lat).toFixed(5) + ', ' + Number(c.lng).toFixed(5));
+
+    const statusWrap = document.getElementById('track-status-badge');
+    if (statusWrap) statusWrap.innerHTML = ui.statusBadgeHtml(c.status);
+
+    const sevWrap = document.getElementById('track-severity-badge');
+    if (sevWrap) sevWrap.innerHTML = ui.severityBadgeHtml(c.severity);
+
+    // Rejection reason banner
+    const rejBox = document.getElementById('track-rejection-box');
+    if (rejBox) {
+      if (c.status === 'Rejected') {
+        rejBox.innerHTML = '<strong>Complaint Rejected:</strong> ' + ui.escapeHtml(c.rejectionReason || 'Invalid or duplicate report.');
+        rejBox.hidden = false;
+      } else {
+        rejBox.hidden = true;
+      }
+    }
+
+    // Visual 5-step progress timeline
+    const stepperEl = document.getElementById('track-timeline-stepper');
+    if (stepperEl) {
+      if (c.status === 'Rejected') {
+        stepperEl.hidden = true;
+      } else {
+        stepperEl.hidden = false;
+        const currentIdx = WORKFLOW_STEPS.indexOf(c.status);
+        stepperEl.innerHTML = WORKFLOW_STEPS.map((step, idx) => {
+          let cls = 'step-node';
+          if (idx < currentIdx || (c.status === 'Resolved' && idx === currentIdx)) {
+            cls += ' completed';
+          } else if (idx === currentIdx) {
+            cls += ' current';
+          }
+          return (
+            '<div class="' + cls + '">' +
+            '<div class="step-circle">' + (idx < currentIdx || (c.status === 'Resolved' && idx === currentIdx) ? '&#10003;' : (idx + 1)) + '</div>' +
+            '<div class="step-label">' + ui.escapeHtml(step) + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+    }
+
+    // Status History
+    const historyEl = document.getElementById('track-history-list');
+    if (historyEl) {
+      const history = (c.history || []).slice().reverse();
+      historyEl.innerHTML = history.map((h) => {
+        return (
+          '<div class="history-item">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">' +
+          ui.statusBadgeHtml(h.status) +
+          '<span class="tabular-nums" style="font-size:0.8rem;color:var(--text-muted);">' + ui.formatDateTime(h.timestamp) + '</span>' +
+          '</div>' +
+          '<p style="font-size:0.9rem;color:var(--text-secondary);">' + ui.escapeHtml(h.remarks || '') + '</p>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    // Photographs
+    const photosEl = document.getElementById('track-photos-grid');
+    if (photosEl) {
+      photosEl.innerHTML = '';
+      const refs = c.photos || [];
+      if (refs.length === 0) {
+        photosEl.innerHTML = '<p style="color:var(--text-muted);font-size:0.9rem;">No photographs attached.</p>';
+      } else {
+        for (let i = 0; i < refs.length; i++) {
+          const url = await storage.getPhotoDataUrl(refs[i]);
+          if (url) {
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = 'Complaint photograph ' + (i + 1) + ' for ' + c.id;
+            img.style.cssText = 'width:100%;height:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border-subtle);';
+            photosEl.appendChild(img);
+          }
+        }
+      }
+    }
+
+    // Location Map
+    const mapContainer = document.getElementById('track-location-map');
+    if (mapContainer) {
+      if (trackMap) {
+        trackMap.remove();
+        trackMap = null;
+      }
+      trackMap = global.FixMyRoadMaps.initSingleLocationMap('track-location-map', c.lat, c.lng, c.id + ' — ' + c.roadName);
+    }
+  }
+
+  function lookupComplaint(idInput) {
+    const storage = global.FixMyRoadStorage;
+    const trimmed = (idInput || '').trim().toUpperCase();
+    if (!trimmed) {
+      showTrackError('Please enter a Complaint ID (for example: FMR-00001).');
+      return;
+    }
+    if (!storage.isValidComplaintIdFormat(trimmed)) {
+      showTrackError('Invalid Complaint ID format. Expected format is FMR-00001.');
+      return;
+    }
+    const found = storage.getComplaintById(trimmed);
+    if (!found) {
+      showTrackError('No complaint found with ID "' + trimmed + '". Please verify the ID and try again.');
+      return;
+    }
+    renderComplaintDetails(found);
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('track-search-form');
+    const input = document.getElementById('track-id-input');
+
+    if (form && input) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        lookupComplaint(input.value);
+      });
+    }
+
+    // Auto-load from URL ?id=FMR-00001, or show FMR-00001 as a helpful default preview
+    const params = new URLSearchParams(global.location.search);
+    const urlId = params.get('id');
+    if (urlId && input) {
+      input.value = urlId;
+      lookupComplaint(urlId);
+    } else if (input) {
+      const all = global.FixMyRoadStorage.getComplaints();
+      if (all.length > 0) {
+        input.value = all[0].id;
+        lookupComplaint(all[0].id);
+      }
+    }
+  });
+})(window);
+</script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand-link">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrAJI0P3JGw6joxqLb7BvoDRsdxpJGHE6jqnKv1xHt2jzax5LW8wfk83wXh8JkpHbu-anhfyArlFC-uPZHSV-Tj3hy6B7Xl6s00ZJW6xv5uG5VXr_Nz8MySl4EBXzxG3E8xXzeTHH5W44egHDp4g2XrtjK_GRA35zM0xOj-2rBzNue9_rI0qORRCtfdajdekGaAtR9i1uX0XZ4ECrOPpV1CisrUSgUPVjUpdQVz5oQ" alt="FixMyRoad Logo" class="brand-logo" data-stitch-original-src="d0db1e84de33c06f===assets/logo.jpg">
+        <div class="brand-text">
+          <span class="brand-name">FixMyRoad</span>
+          <span class="brand-tagline">Report Problems. Track Progress. Build Better Roads.</span>
+        </div>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primary-nav">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primary-nav" class="primary-nav" aria-label="Main Navigation">
+        <ul class="nav-list">
+          <li><a href="index.html" class="nav-link">Dashboard</a></li>
+          <li><a href="report.html" class="nav-link">Report Damage</a></li>
+          <li><a href="complaints.html" class="nav-link">Complaints</a></li>
+          <li><a href="track.html" class="nav-link active" aria-current="page">Track Complaint</a></li>
+          <li><a href="survey.html" class="nav-link">Community Survey</a></li>
+          <li><a href="admin.html" class="nav-link">Admin</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <div class="container">
+      <div id="storage-warning-banner" class="alert alert-warning" role="alert" hidden></div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Track Your Complaint</h1>
+          <p class="page-subtitle">Check live municipal verification status, repair progress, and administrator remarks.</p>
+        </div>
+      </div>
+
+      <section class="card" style="margin-bottom:24px;">
+        <form id="track-search-form" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;">
+          <div class="form-group" style="flex:1;min-width:240px;margin-bottom:0;">
+            <label for="track-id-input" class="form-label">Enter your Complaint ID</label>
+            <input type="text" id="track-id-input" class="form-control" placeholder="Example: FMR-00001" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Track Status</button>
+        </form>
+        <div id="track-error-box" class="alert alert-danger" style="margin-top:16px;margin-bottom:0;" role="alert" hidden></div>
+      </section>
+
+      <section id="track-result-section" hidden>
+        <div class="card" style="margin-bottom:20px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;">
+            <div>
+              <span class="tabular-nums" id="track-id" style="font-size:1.35rem;font-weight:800;color:var(--navy-900);">FMR-00001</span>
+              <h2 id="track-road" style="font-size:1.2rem;margin-top:4px;">Road Name</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="track-severity-badge"></span>
+              <span id="track-status-badge"></span>
+            </div>
+          </div>
+
+          <div id="track-rejection-box" class="alert alert-danger" hidden></div>
+
+          <div id="track-timeline-stepper" class="timeline-stepper" aria-label="Complaint Progress Timeline"></div>
+
+          <div class="form-grid" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+            <div>
+              <div class="form-hint">Damage Category</div>
+              <strong id="track-category">—</strong>
+            </div>
+            <div>
+              <div class="form-hint">Submission Date &amp; Time</div>
+              <strong id="track-date" class="tabular-nums">—</strong>
+            </div>
+            <div class="full-width">
+              <div class="form-hint">Description</div>
+              <p id="track-description" style="margin-top:4px;color:var(--text-secondary);">—</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col-layout">
+          <article class="card">
+            <h3 class="card-title" style="margin-bottom:14px;">Status History &amp; Remarks</h3>
+            <div id="track-history-list" class="history-list"></div>
+
+            <h3 class="card-title" style="margin:22px 0 12px;">Attached Photographs</h3>
+            <div id="track-photos-grid" class="photo-preview-grid" style="margin-top:0;"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header" style="margin-bottom:12px;">
+              <div>
+                <h3 class="card-title">Geotagged Location</h3>
+                <p id="track-coords" class="card-subtitle tabular-nums">—</p>
+              </div>
+            </div>
+            <div id="track-location-map" class="map-container" aria-label="Complaint location map"></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>FixMyRoad</strong> — Geotagged Community Road Damage Reporting Portal</div>
+      <div class="footer-links">
+        <a href="index.html">Dashboard</a>
+        <a href="report.html">Report Damage</a>
+        <a href="complaints.html">Public Complaints</a>
+        <a href="survey.html">Community Survey</a>
+      </div>
+    </div>
+  </footer>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "FixMyRoad",
+  "description": "Geotagged community road damage reporting and complaint tracking portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
